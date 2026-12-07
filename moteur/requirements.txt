@@ -1,0 +1,5 @@
+# Moteur tajwid (fonction Python Vercel, dossier moteur/). Le site, lui, est statique.
+numpy>=2.2.6,<3
+onnxruntime>=1.20,<2
+quran-transcript==0.6.4
+levenshtein>=0.27.1,<1

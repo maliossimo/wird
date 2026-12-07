@@ -1,0 +1,180 @@
+name: CI
+
+# Une seule exécution par PR, et seulement ce que la PR touche :
+#  - appli (src/, public/, configuration) : format, lint, types, tests, build statique ;
+#  - base (supabase/) : migrations + règles d'accès sur une vraie base PostgreSQL (seul conteneur démarré) ;
+#  - moteur (moteur/) : tests Python, dont l'analyse réelle de récitations de référence.
+# PR main → prod : si l'arbre fusionné est exactement celui déjà vérifié sur la PR vers main, rien ne tourne.
+# Le contrôle requis est « Résultat » : vert quand tout ce qui devait tourner a réussi (ou n'avait pas à tourner).
+# En cas d'échec, l'erreur est résumée en annotation (lisible sans ouvrir les journaux : voir CLAUDE.md).
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changements:
+    name: Ce que la PR touche
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+    outputs:
+      appli: ${{ steps.c.outputs.appli }}
+      base: ${{ steps.c.outputs.base }}
+      moteur: ${{ steps.c.outputs.moteur }}
+      arbre: ${{ steps.c.outputs.arbre }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          arbre=$(git rev-parse 'HEAD^{tree}')
+          echo "arbre=$arbre" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            for k in appli base moteur; do echo "$k=oui" >> "$GITHUB_OUTPUT"; done
+            exit 0
+          fi
+          if [ "${{ github.base_ref }}" = "prod" ] && [ "$(scripts/deja-verifie.sh "${{ github.event.pull_request.head.sha }}" "$arbre")" = "oui" ]; then
+            echo "Arbre déjà vérifié sur la PR vers main : rien à relancer." >> "$GITHUB_STEP_SUMMARY"
+            for k in appli base moteur; do echo "$k=non" >> "$GITHUB_OUTPUT"; done
+            exit 0
+          fi
+          fichiers=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          touche() { echo "$fichiers" | grep -qE "$1" && echo oui || echo non; }
+          {
+            echo "appli=$(touche '^(src/|public/|scripts/|package(-lock)?\.json|next\.config|tsconfig|eslint|vitest|\.prettier|capacitor\.config|moteur/api/_tajwid/(config|modeles)\.json|\.github/workflows/ci\.yml)')"
+            echo "base=$(touche '^(supabase/|\.github/workflows/ci\.yml)')"
+            echo "moteur=$(touche '^(moteur/|\.github/workflows/ci\.yml)')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  appli:
+    name: Appli (qualité, tests, build)
+    needs: changements
+    if: needs.changements.outputs.appli == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Installation
+        run: npm ci --no-audit --no-fund --prefer-offline
+      # Chaque vérification tourne même si une autre échoue (un seul passage montre tout) ;
+      # son erreur est résumée en annotation.
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: scripts/ci-etape.sh "Format (npm run format)" npm run format:check
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: scripts/ci-etape.sh "Lint" npm run lint
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: scripts/ci-etape.sh "Types" npm run typecheck
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: scripts/ci-etape.sh "Tests" npx vitest run --reporter=dot
+      - uses: actions/cache@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: next-${{ hashFiles('package-lock.json') }}-
+      - name: Build (export statique)
+        if: ${{ !cancelled() }}
+        run: scripts/ci-etape.sh "Build" npm run build
+      - name: Le site exporté est complet
+        if: ${{ !cancelled() }}
+        run: |
+          for f in index.html lire/index.html reciter/index.html reciter/libre/index.html suivi/index.html compte/index.html \
+                   confidentialite/index.html sw.js manifest.webmanifest donnees/coran/hafs/1.json donnees/coran/tajwid/114.json; do
+            [ -f "out/$f" ] || { echo "::error title=Export::out/$f manquant"; exit 1; }
+          done
+          echo "Taille du site : $(du -sh out | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+  base:
+    name: Base (migrations et RLS)
+    needs: changements
+    if: needs.changements.outputs.base == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      # Seulement PostgreSQL (avec le schéma auth de Supabase) : bien plus rapide que « supabase start ».
+      - name: Base locale et migrations
+        run: supabase db start || { sleep 5; supabase db start; }
+      - name: Règles d'accès
+        run: scripts/ci-etape.sh "RLS" npm run db:test
+
+  moteur:
+    name: Moteur tajwid (Python)
+    needs: changements
+    if: needs.changements.outputs.moteur == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: moteur
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: moteur/requirements.txt
+      - run: pip install -r requirements.txt pytest
+      - uses: actions/cache@v4
+        with:
+          path: moteur/api/_tajwid/modeles
+          key: modeles-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
+      - run: python telecharger_modele.py
+      - name: Tests (dont l'analyse réelle de récitations de référence)
+        env:
+          TAJWID_REEL: "1"
+        run: ../scripts/ci-etape.sh "Moteur" python -m pytest tests -q
+
+  resultat:
+    name: Résultat
+    needs: [changements, appli, base, moteur]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Bilan
+        run: |
+          echo "| Partie | Résultat |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Changements | ${{ needs.changements.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Appli | ${{ needs.appli.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Base | ${{ needs.base.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Moteur | ${{ needs.moteur.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          for r in "${{ needs.changements.result }}" "${{ needs.appli.result }}" "${{ needs.base.result }}" "${{ needs.moteur.result }}"; do
+            case "$r" in success|skipped) ;; *) echo "::error title=CI::Une partie a échoué ou a été annulée."; exit 1 ;; esac
+          done
+      # PR vers main réussie : l'arbre vérifié est noté sur sa tête (lu par scripts/deja-verifie.sh).
+      - name: Noter l'arbre vérifié
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}" \
+            -f state=success -f context="Arbre vérifié" -f description="${{ needs.changements.outputs.arbre }}" >/dev/null

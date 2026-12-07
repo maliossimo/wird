@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Wird — Coran au quotidien",
+  "short_name": "Wird",
+  "description": "Lire, réciter et suivre son Coran chaque jour.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1613",
+  "theme_color": "#0E1613",
+  "shortcuts": [
+    { "name": "Lire le Coran", "short_name": "Lire", "url": "/lire/" },
+    { "name": "Réciter librement", "short_name": "Réciter", "url": "/reciter/libre/" }
+  ],
+  "icons": [
+    { "src": "/icones/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

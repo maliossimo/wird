@@ -1,0 +1,39 @@
+name: Publication de la version
+
+# À chaque mise en production : étiquette vX.Y.Z sur le commit déployé et « Release » GitHub
+# avec les notes de CHANGELOG.md. Rien n'est fait si la version est déjà publiée.
+# Relance manuelle possible (« Run workflow ») : publie la version actuellement en production
+# si elle ne l'a pas été (ex. robot indisponible au moment de la mise en production).
+on:
+  push:
+    branches: [prod]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publier:
+    name: Étiquette et notes de version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: prod
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version déjà publiée."
+            exit 0
+          fi
+          # Notes : la section de cette version dans CHANGELOG.md.
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { dedans = 1; next }
+            dedans && /^## \[/ { exit }
+            dedans { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Mise en production de la version $version." > notes.md
+          gh release create "v$version" --target "$(git rev-parse HEAD)" --title "Version $version" --notes-file notes.md
