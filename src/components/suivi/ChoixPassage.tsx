@@ -36,7 +36,9 @@ export function ChoixPassage() {
   return (
     <section className="wird-carte" aria-labelledby="titre-passage">
       <h2 id="titre-passage">Réciter un passage</h2>
-      <p className="wird-doux">Choisis les versets : l’appli te suit mot à mot et relève les fautes de tajwid.</p>
+      <p className="wird-doux">
+        Choisis les versets : l’appli te suit mot à mot et relève les fautes de tajwid.
+      </p>
       <div className="wird-champs">
         <Selecteur
           titre="Sourate"

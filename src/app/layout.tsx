@@ -48,7 +48,11 @@ export const viewport: Viewport = {
 
 export default function RacineLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${amiri.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html
+      lang="fr"
+      className={`${inter.variable} ${amiri.variable} ${fraunces.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         {children}
         <Onglets />

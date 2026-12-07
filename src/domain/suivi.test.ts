@@ -5,13 +5,17 @@ import { couverts, decoderCtc, distance, EMPREINTE_MODELE, PHONEMES, RIWAYAT, si
 
 describe("suivi sur le téléphone", () => {
   it("connaît les mêmes symboles que le modèle", () => {
-    const config = JSON.parse(readFileSync(join(process.cwd(), "moteur/api/_tajwid/config.json"), "utf8")) as {
+    const config = JSON.parse(
+      readFileSync(join(process.cwd(), "moteur/api/_tajwid/config.json"), "utf8"),
+    ) as {
       phonemes: string[];
       riwayat: string[];
     };
     expect([...PHONEMES]).toEqual(config.phonemes);
     expect([...RIWAYAT]).toEqual(config.riwayat);
-    const modeles = JSON.parse(readFileSync(join(process.cwd(), "moteur/api/_tajwid/modeles.json"), "utf8")) as {
+    const modeles = JSON.parse(
+      readFileSync(join(process.cwd(), "moteur/api/_tajwid/modeles.json"), "utf8"),
+    ) as {
       variantes: { int8: { sha256: string } };
     };
     expect(EMPREINTE_MODELE).toBe(modeles.variantes.int8.sha256);

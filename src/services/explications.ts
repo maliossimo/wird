@@ -20,16 +20,18 @@ const schemaDemande = z.object({
 });
 
 /** Explications d'une sourate, dans la numérotation de la lecture affichée. */
-export async function chargerExplications(
-  brut: { lecture: unknown; sourate: unknown },
-): Promise<ExplicationsSourate | null> {
+export async function chargerExplications(brut: {
+  lecture: unknown;
+  sourate: unknown;
+}): Promise<ExplicationsSourate | null> {
   return chargerTextes(brut, undefined);
 }
 
 /** Traduction française (Hamidullah) d'une sourate : même forme et mêmes règles que les explications. */
-export async function chargerTraduction(
-  brut: { lecture: unknown; sourate: unknown },
-): Promise<ExplicationsSourate | null> {
+export async function chargerTraduction(brut: {
+  lecture: unknown;
+  sourate: unknown;
+}): Promise<ExplicationsSourate | null> {
   return chargerTextes(brut, CLE_TRADUCTION);
 }
 

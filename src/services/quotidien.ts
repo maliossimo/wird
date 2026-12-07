@@ -57,7 +57,9 @@ export function historique(n = 60): BilanJour[] {
 
 export const lireObjectifs = (): Objectifs => local.lireObjectifs();
 
-export function changerObjectifs(o: Partial<Pick<Objectifs, "minutes" | "versets" | "recitations">>): Objectifs {
+export function changerObjectifs(
+  o: Partial<Pick<Objectifs, "minutes" | "versets" | "recitations">>,
+): Objectifs {
   const nouveaux = bornerObjectifs({ ...local.lireObjectifs(), ...o }, new Date().toISOString());
   local.ecrireObjectifs(nouveaux);
   const a = local.lireAEnvoyer();
@@ -83,7 +85,13 @@ const schemaNouvelEssai = z
     au: z.number().int().min(1).max(286),
     score: z.number().int().min(0).max(100),
     fautes: z
-      .array(z.object({ verset: z.number().int().min(1).max(286), mot: z.string().min(1).max(60), regle: z.string().max(60) }))
+      .array(
+        z.object({
+          verset: z.number().int().min(1).max(286),
+          mot: z.string().min(1).max(60),
+          regle: z.string().max(60),
+        }),
+      )
       .max(40),
   })
   .refine((e) => e.au >= e.du);

@@ -22,7 +22,9 @@ export function Objectifs() {
   return (
     <section id="objectifs" className="wird-carte" aria-labelledby="titre-objectifs">
       <h2 id="titre-objectifs">Mes objectifs</h2>
-      <p className="wird-doux">Le jour est fait quand tous les objectifs choisis sont atteints. 0 : pas d’objectif.</p>
+      <p className="wird-doux">
+        Le jour est fait quand tous les objectifs choisis sont atteints. 0 : pas d’objectif.
+      </p>
       <ul className="wird-reglages">
         {REGLAGES.map(({ cle, libelle, aide, pas }) => (
           <li key={cle}>

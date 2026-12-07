@@ -127,7 +127,12 @@ export async function chargerPageCoran(parametres: Record<string, string | undef
   return {
     lecture,
     vue: p.vue,
-    sourates: sourates.map(({ numero, nomLatin, nomAr, nbVersets }) => ({ numero, nomLatin, nomAr, nbVersets })),
+    sourates: sourates.map(({ numero, nomLatin, nomAr, nbVersets }) => ({
+      numero,
+      nomLatin,
+      nomAr,
+      nbVersets,
+    })),
     sourate: p.vue === "sourate" ? p.sourate : blocs[0]!.sourate,
     page,
     juz: juzDePage(page, mushaf.juz),
@@ -160,11 +165,15 @@ export async function chargerSourateSuivante(lecture: unknown, sourate: unknown)
 const schemaRecherche = z.object({ q: z.string().trim().min(1).max(80), lecture: z.enum(["hafs", "warsh"]) });
 
 /** Recherche dans le Coran (référence, sourate, mots arabes). Charge tout le texte la première fois. */
-export async function rechercherDansLeCoran(brut: unknown): Promise<{ resultats: ResultatRecherche[]; total: number }> {
+export async function rechercherDansLeCoran(
+  brut: unknown,
+): Promise<{ resultats: ResultatRecherche[]; total: number }> {
   const p = schemaRecherche.safeParse(brut);
   if (!p.success) return { resultats: [], total: 0 };
   const sourates = listerSourates(p.data.lecture);
-  const textes = await Promise.all(sourates.map((s) => versetsSourate(p.data.lecture, s.numero).catch(() => [])));
+  const textes = await Promise.all(
+    sourates.map((s) => versetsSourate(p.data.lecture, s.numero).catch(() => [])),
+  );
   const parNumero = new Map(sourates.map((s, i) => [s.numero, textes[i]!]));
   return rechercherCoran(p.data.q, sourates, (s) => parNumero.get(s) ?? []);
 }

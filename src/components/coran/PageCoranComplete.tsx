@@ -63,7 +63,9 @@ export function PageCoranComplete({
           <Link href="/" className="wird-retour" aria-label="Retour à l’accueil">
             <ChevronLeft size={24} aria-hidden="true" />
           </Link>
-          <span>{p.vue === "page" ? `Page ${p.page} · Juz ${p.juz}` : `${bloc.sourate}. ${bloc.nomLatin}`}</span>
+          <span>
+            {p.vue === "page" ? `Page ${p.page} · Juz ${p.juz}` : `${bloc.sourate}. ${bloc.nomLatin}`}
+          </span>
         </div>
         <NavigationCoran
           base={base}

@@ -11,26 +11,26 @@
   --vert-fonce: #123c2e;
   --vert-nuit: #0b2a20;
   --vert-clair: #e2eee8;
-  
+
   --vert-texte: var(--vert);
   --or: #c9a24a;
   --or-clair: #f5ebd8;
   --or-texte: #7a4f0e;
-  
+
   --revision: #8a5f12;
   --revision-fonce: #6b480c;
   --revision-clair: #f5ebd8;
   --revision-texte: #7a4f0e;
   --fond-revision: #f8f2e4;
   --barre-revision: #6b4a10;
-  
+
   --icone-apprentissage: #1d5c47;
   --icone-revision: #c9a24a;
   --rouge: #9b2c1f;
   --ombre: 0 1px 2px rgba(23, 35, 30, 0.06), 0 8px 24px rgba(23, 35, 30, 0.08);
   --surface-2: #faf8f3;
   --surface-3: #ece8de;
-  
+
   --teinte-0: #ebe7dc;
   --teinte-1: #a9cfbe;
   --teinte-2: #4f9478;
@@ -38,7 +38,6 @@
   --bord-or: #e8d6b0;
   color-scheme: light dark;
 
-  
   --motif-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.2'%3E%3Crect x='27' y='27' width='42' height='42'/%3E%3Crect x='27' y='27' width='42' height='42' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3Cpath d='M0 0L18 18M96 0L78 18M0 96L18 78M96 96L78 78M48 0V9M48 96V87M0 48H9M96 48H87'/%3E%3C/g%3E%3C/svg%3E");
   --motif-doux: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%231d5c47' stroke-opacity='0.035' stroke-width='1.2'%3E%3Crect x='27' y='27' width='42' height='42'/%3E%3Crect x='27' y='27' width='42' height='42' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3Cpath d='M0 0L18 18M96 0L78 18M0 96L18 78M96 96L78 78M48 0V9M48 96V87M0 48H9M96 48H87'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -182,7 +181,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  
+
   overflow-x: clip;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -428,7 +427,7 @@ a.jour:hover {
 }
 .squelette {
   border-radius: 14px;
-  
+
   background: linear-gradient(
     100deg,
     var(--surface-3) 30%,
@@ -612,14 +611,14 @@ a.jour:active {
     --texte-doux: #b4c0ba;
     --ligne: #2a3832;
     --champ: #3a4943;
-    
+
     --vert: #2f7a5e;
     --vert-texte: #6cc3a0;
     --vert-clair: #1c3a2f;
     --or-clair: #2b2416;
     --bord-or: #5b4a24;
     --or-texte: #e3c27a;
-    
+
     --revision: #8a6418;
     --revision-fonce: #6b4d12;
     --revision-clair: #2b2416;
@@ -654,14 +653,14 @@ a.jour:active {
   --texte-doux: #b4c0ba;
   --ligne: #2a3832;
   --champ: #3a4943;
-  
+
   --vert: #2f7a5e;
   --vert-texte: #6cc3a0;
   --vert-clair: #1c3a2f;
   --or-clair: #2b2416;
   --bord-or: #5b4a24;
   --or-texte: #e3c27a;
-  
+
   --revision: #8a6418;
   --revision-fonce: #6b4d12;
   --revision-clair: #2b2416;
@@ -806,7 +805,7 @@ a.jour:active {
   background: transparent;
   color: var(--texte);
   font: inherit;
-  font-size: var(--t-base); 
+  font-size: var(--t-base);
   outline: none;
 }
 .selecteur-astuce {
@@ -971,11 +970,6 @@ html[data-ouverture] .ouverture {
   animation: ouverture-onde 0.6s cubic-bezier(0.4, 0, 0.2, 1) 2.6s forwards;
 }
 
-
-
-
-
-
 .barre {
   position: relative;
   background: #174d3b;
@@ -1015,7 +1009,6 @@ html[data-ouverture] .ouverture {
   stroke: #c9a24a;
 }
 
-
 @media (prefers-color-scheme: dark) {
   :where(:root:not([data-theme="clair"])) .barre {
     background: #0f3a2c;
@@ -1043,9 +1036,6 @@ html[data-ouverture] .ouverture {
   position: relative;
 }
 
-
-
-
 @media (display-mode: standalone) {
   html,
   body {
@@ -1069,7 +1059,6 @@ html[data-ouverture] .ouverture {
   font-display: swap;
 }
 .espace-coran {
-  
   --tj-madd-2: #2f62e6;
   --tj-madd-246: #4050ff;
   --tj-madd-45: #2144c1;
@@ -1185,7 +1174,6 @@ html[data-ouverture] .ouverture {
   }
 }
 .espace-coran {
-  
   padding-bottom: calc(260px + env(safe-area-inset-bottom));
 }
 .coran-lecteur-passage {
@@ -2911,7 +2899,6 @@ button.reciter-mot {
   --ombre: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
-
 .reciter-sourate {
   display: inline-flex;
   align-items: baseline;
@@ -3097,13 +3084,6 @@ html[data-taille="tres-grand"] body {
   background: color-mix(in srgb, var(--vert) 12%, transparent);
 }
 
-
-
-
-
-
-
-
 @keyframes halo-invite {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--vert) 50%, transparent);
@@ -3166,7 +3146,6 @@ html {
   scroll-padding-top: calc(56px + env(safe-area-inset-top));
 }
 .coran-page.coran-vue-page {
-  
   touch-action: pan-y;
   transform-origin: center center;
   transition:
@@ -3205,10 +3184,6 @@ html {
   animation: page-arrive-precedente 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-
-
-
-
 @keyframes barre-reflet {
   0% {
     background-position: 130% 0;
@@ -3240,8 +3215,6 @@ html {
   }
 }
 
-
-
 :root {
   --rayon-carte: 18px;
   --rayon-bouton: 12px;
@@ -3261,8 +3234,6 @@ html {
   box-shadow: var(--ombre);
 }
 
-
-
 a.jour[data-etat] {
   box-shadow: inset 3px 0 0 var(--teinte-2);
 }
@@ -3276,13 +3247,11 @@ a.jour[data-etat="partielle"] {
   box-shadow: inset 3px 0 0 var(--texte-doux);
 }
 
-
 .feuille-contenu {
   position: relative;
   animation: feuille-ressort 0.42s cubic-bezier(0.22, 1.18, 0.36, 1);
 }
 .feuille[open] {
-  
   overflow: hidden;
 }
 .feuille-contenu::after {
@@ -3343,8 +3312,6 @@ a.jour[data-etat="partielle"] {
     transition: none;
   }
 }
-
-
 
 @media (prefers-color-scheme: dark) {
   :where(:root:not([data-theme="clair"])) body {
@@ -3450,10 +3417,6 @@ a.jour[data-etat="partielle"] {
   flex: none;
   opacity: 0.8;
 }
-
-
-
-
 
 html[data-arrivee-onglet] .coran-lecteur {
   animation: lecteur-monte 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.08) 0.12s backwards;
@@ -3717,7 +3680,6 @@ html[data-plein-ecran] .coran-outils > :not(.coran-sortir-plein-ecran) {
   display: none !important;
 }
 html[data-plein-ecran] .espace-coran {
-  
   padding-top: calc(52px + env(safe-area-inset-top));
 }
 html[data-plein-ecran] .coran-lecteur {
@@ -3870,7 +3832,7 @@ html[data-plein-ecran] .espace-coran {
 .coran-ligne {
   display: block;
   white-space: nowrap;
-  
+
   text-align: justify;
   text-align-last: justify;
 }
@@ -4413,21 +4375,6 @@ html[data-plein-ecran] .coran-zoom-boutons button {
   font-variant-numeric: tabular-nums;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @media (prefers-color-scheme: light) {
   :root:where(:not([data-theme="sombre"])) {
     --fond: #f1e9d8;
@@ -4502,8 +4449,6 @@ html {
   background: linear-gradient(180deg, var(--vert), var(--vert-fonce));
 }
 @media (max-width: 760px) {
-  
-  
 }
 @media (max-width: 760px) {
   .espace {
@@ -4530,7 +4475,6 @@ html[data-defile] .barre::after {
   animation-play-state: paused !important;
 }
 @media (max-width: 760px) {
-  
 }
 .bouton {
   box-shadow:
@@ -4566,7 +4510,6 @@ html[data-defile] .barre::after {
   }
 }
 :root {
-  
   --t-xs: 12px;
   --t-s: 13px;
   --t-m: 14px;
@@ -4574,20 +4517,20 @@ html[data-defile] .barre::after {
   --t-l: 18px;
   --t-xl: 22px;
   --t-2xl: 28px;
-  
+
   --e-1: 4px;
   --e-2: 8px;
   --e-3: 12px;
   --e-4: 16px;
   --e-5: 24px;
   --e-6: 32px;
-  
+
   --r-s: 8px;
   --r-m: 12px;
   --r-l: 16px;
   --r-xl: 20px;
   --r-pilule: 999px;
-  
+
   --focus: #8a5f12;
 }
 @media (prefers-color-scheme: dark) {
@@ -4751,7 +4694,6 @@ main h3:not([class]) {
   border-color: color-mix(in srgb, var(--vert-texte) 40%, var(--champ));
   color: var(--vert-texte);
 }
-
 
 html[data-ouverture] main > :nth-child(-n + 8) {
   animation: ouverture-carte 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;

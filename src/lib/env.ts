@@ -14,7 +14,8 @@ export const env = {
 } as const;
 
 /** Le compte (sauvegarde du suivi) est proposé seulement si Supabase est configuré. */
-export const compteDisponible = (): boolean => env.supabaseUrl.startsWith("https://") || env.supabaseUrl.startsWith("http://");
+export const compteDisponible = (): boolean =>
+  env.supabaseUrl.startsWith("https://") || env.supabaseUrl.startsWith("http://");
 
 /** Le moteur tajwid (jugement des récitations) est-il configuré ? */
 export const moteurDisponible = (): boolean => env.moteurUrl.length > 0;

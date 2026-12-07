@@ -87,7 +87,11 @@ describe("calculerSerie", () => {
   it("compte jusqu'à aujourd'hui, ou jusqu'à hier si aujourd'hui reste à faire", () => {
     const jours = ["2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"];
     expect(calculerSerie(jours, "2026-12-07")).toEqual({ actuelle: 4, record: 4, aSauver: true });
-    expect(calculerSerie([...jours, "2026-12-07"], "2026-12-07")).toEqual({ actuelle: 5, record: 5, aSauver: false });
+    expect(calculerSerie([...jours, "2026-12-07"], "2026-12-07")).toEqual({
+      actuelle: 5,
+      record: 5,
+      aSauver: false,
+    });
     expect(calculerSerie(["2026-12-01", "2026-12-02", "2026-12-05"], "2026-12-07")).toEqual({
       actuelle: 0,
       record: 2,

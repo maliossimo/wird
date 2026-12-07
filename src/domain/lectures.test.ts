@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  lireLecture,
-  NB_VERSETS_WARSH,
-  souratesDeLecture,
-  TOTAL_VERSETS_LECTURE,
-} from "./lectures";
+import { lireLecture, NB_VERSETS_WARSH, souratesDeLecture, TOTAL_VERSETS_LECTURE } from "./lectures";
 import { SOURATES } from "@/donnees/sourates";
 import { pourcentageDuCoran } from "./versets";
-
 
 describe("lectures Hafs et Warsh", () => {
   it("compte 6236 versets en Hafs et 6214 en Warsh", () => {
@@ -27,13 +21,10 @@ describe("lectures Hafs et Warsh", () => {
     expect(s(2).nomLatin).toBe(SOURATES[1]!.nomLatin); // noms inchangés
   });
 
-
-
   it("calcule le pourcentage du Coran dans la bonne lecture", () => {
     expect(pourcentageDuCoran(6214, "warsh")).toBe(100);
     expect(pourcentageDuCoran(6214)).toBe(99.6);
   });
-
 
   it("lit une valeur inconnue comme Hafs", () => {
     expect(lireLecture("warsh")).toBe("warsh");

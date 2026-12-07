@@ -5,7 +5,15 @@
 //   simplement que le suivi sur l'appareil est indisponible.
 // Révision et empreinte figées : moteur/api/_tajwid/modeles.json. Un fichier différent est refusé.
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 

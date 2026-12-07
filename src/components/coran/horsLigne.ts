@@ -133,7 +133,9 @@ export function useHorsLigne({
           const r = await telechargerVerset(dossier, fichier);
           await cache.put(
             adresseAudio(dossier, fichier),
-            r.type === "opaque" ? r : new Response(await r.blob(), { headers: { "Content-Type": "audio/mpeg" } }),
+            r.type === "opaque"
+              ? r
+              : new Response(await r.blob(), { headers: { "Content-Type": "audio/mpeg" } }),
           );
           if (alignement) {
             const url = `https://cdn.jsdelivr.net/gh/Mohamedd-Ashraf/quran-surah-reciter-audio@main/word-alignment/${alignement}/${piste.sourate}/${piste.ayah}.json`;

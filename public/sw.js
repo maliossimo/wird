@@ -29,7 +29,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((cles) => Promise.all(cles.filter((c) => !CACHES_CONNUS.includes(c)).map((c) => caches.delete(c))))
+      .then((cles) =>
+        Promise.all(cles.filter((c) => !CACHES_CONNUS.includes(c)).map((c) => caches.delete(c))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -95,7 +97,11 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.pathname.startsWith("/tajwid/")) return;
   if (url.pathname.startsWith("/_next/static/")) return depuisLeCache(event, STATIQUE, false);
-  if (url.pathname.startsWith("/donnees/") || url.pathname.startsWith("/polices/") || url.pathname.startsWith("/icones/"))
+  if (
+    url.pathname.startsWith("/donnees/") ||
+    url.pathname.startsWith("/polices/") ||
+    url.pathname.startsWith("/icones/")
+  )
     return depuisLeCache(event, DONNEES, true);
 
   if (requete.mode !== "navigate") return;

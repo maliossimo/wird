@@ -21,11 +21,11 @@ Facultatif (`cp .env.example .env.local`) : `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_P
 (compte ; `npm run db:start` les affiche en local) et `NEXT_PUBLIC_MOTEUR_URL` (vérification du tajwid).
 Le suivi de la récitation sur l'appareil a besoin du modèle : `WIRD_MODELE=1 npm run build` le télécharge (23 Mo).
 
-| Commande           | Rôle                                                         |
-| ------------------ | ------------------------------------------------------------ |
-| `npm run check`    | Format, lint, types et tests unitaires                       |
-| `npm run build`    | Site statique dans `out/` (web et applis)                    |
-| `npm run db:test`  | Tests des règles d'accès sur le Supabase local               |
+| Commande              | Rôle                                                         |
+| --------------------- | ------------------------------------------------------------ |
+| `npm run check`       | Format, lint, types et tests unitaires                       |
+| `npm run build`       | Site statique dans `out/` (web et applis)                    |
+| `npm run db:test`     | Tests des règles d'accès sur le Supabase local               |
 | `npm run mobile:sync` | Construit le site et le copie dans les projets Android / iOS |
 
 ## Mise en service (une seule fois)
@@ -56,14 +56,14 @@ Ne partage jamais ces clés dans un chat, un ticket ou un commit.
 
 ## CI/CD
 
-| Quand                  | Ce qui tourne                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| Push sur une branche   | Entretien : mise en forme et verrou des dépendances corrigés par le robot             |
-| PR                     | CI limitée à ce qui change (appli / base / moteur) ; contrôle requis « Résultat »     |
-| PR `main` → `prod`     | Rien n'est retesté si l'arbre a déjà été vérifié ; garde-fous version et origine      |
-| Fusion dans `main`     | Site de test publié (construit une fois par la CI)                                    |
-| Fusion dans `prod`     | Site de production ; migrations et moteur seulement s'ils changent ; version publiée  |
-| Version publiée        | Applis Android (AAB/APK) et iOS (archive)                                             |
+| Quand                | Ce qui tourne                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| Push sur une branche | Entretien : mise en forme et verrou des dépendances corrigés par le robot            |
+| PR                   | CI limitée à ce qui change (appli / base / moteur) ; contrôle requis « Résultat »    |
+| PR `main` → `prod`   | Rien n'est retesté si l'arbre a déjà été vérifié ; garde-fous version et origine     |
+| Fusion dans `main`   | Site de test publié (construit une fois par la CI)                                   |
+| Fusion dans `prod`   | Site de production ; migrations et moteur seulement s'ils changent ; version publiée |
+| Version publiée      | Applis Android (AAB/APK) et iOS (archive)                                            |
 
 ## Sources et licences
 

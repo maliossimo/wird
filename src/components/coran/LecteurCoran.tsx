@@ -13,7 +13,9 @@ import { PageCoranComplete } from "./PageCoranComplete";
 export function LecteurCoran() {
   const q = useSearchParams();
   const cle = q.toString();
-  const [etat, setEtat] = useState<{ cle: string; page: PageCoran } | { cle: string; erreur: string } | null>(null);
+  const [etat, setEtat] = useState<{ cle: string; page: PageCoran } | { cle: string; erreur: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     const params = Object.fromEntries(new URLSearchParams(cle));
@@ -23,7 +25,8 @@ export function LecteurCoran() {
     let actif = true;
     chargerPageCoran(params).then(
       (page) => actif && setEtat({ cle, page }),
-      () => actif && setEtat({ cle, erreur: "Impossible d’ouvrir cette page du Coran. Vérifie ta connexion." }),
+      () =>
+        actif && setEtat({ cle, erreur: "Impossible d’ouvrir cette page du Coran. Vérifie ta connexion." }),
     );
     return () => {
       actif = false;
@@ -50,6 +53,12 @@ export function LecteurCoran() {
       ? { du, au }
       : null;
   return (
-    <PageCoranComplete p={etat.page} base="/lire/" choixLecture reciterInitial={reciterInitial} compteId="local" />
+    <PageCoranComplete
+      p={etat.page}
+      base="/lire/"
+      choixLecture
+      reciterInitial={reciterInitial}
+      compteId="local"
+    />
   );
 }

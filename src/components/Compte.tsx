@@ -63,7 +63,11 @@ function Connexion({ onConnecte }: { onConnecte: () => void }) {
         <button type="submit" className="bouton" disabled={occupe}>
           Recevoir un code
         </button>
-        {erreur ? <p role="alert" className="wird-erreur">{erreur}</p> : null}
+        {erreur ? (
+          <p role="alert" className="wird-erreur">
+            {erreur}
+          </p>
+        ) : null}
       </form>
     );
   return (
@@ -93,7 +97,11 @@ function Connexion({ onConnecte }: { onConnecte: () => void }) {
       <button type="button" className="bouton-secondaire" onClick={() => setEnvoye(null)}>
         Changer d’adresse
       </button>
-      {erreur ? <p role="alert" className="wird-erreur">{erreur}</p> : null}
+      {erreur ? (
+        <p role="alert" className="wird-erreur">
+          {erreur}
+        </p>
+      ) : null}
     </form>
   );
 }
@@ -128,10 +136,16 @@ function Sauvegarde() {
           <Cloud size={20} aria-hidden="true" /> Sauvegarder mon suivi
         </h2>
         <p className="wird-doux">
-          Facultatif. Sans compte, ton suivi reste sur cet appareil. Avec un compte, il est sauvegardé et retrouvé
-          sur tes autres appareils. Pas de mot de passe : un code par e-mail.
+          Facultatif. Sans compte, ton suivi reste sur cet appareil. Avec un compte, il est sauvegardé et
+          retrouvé sur tes autres appareils. Pas de mot de passe : un code par e-mail.
         </p>
-        <Connexion onConnecte={() => void utilisateurActuel().then(setU).then(() => setDerniere(etatSynchro().derniere))} />
+        <Connexion
+          onConnecte={() =>
+            void utilisateurActuel()
+              .then(setU)
+              .then(() => setDerniere(etatSynchro().derniere))
+          }
+        />
       </section>
     );
   return (
@@ -149,7 +163,11 @@ function Sauvegarde() {
         <button type="button" className="bouton-secondaire" onClick={() => void synchro()}>
           <RefreshCw size={16} aria-hidden="true" /> Synchroniser
         </button>
-        <button type="button" className="bouton-secondaire" onClick={() => void seDeconnecter().then(() => setU(null))}>
+        <button
+          type="button"
+          className="bouton-secondaire"
+          onClick={() => void seDeconnecter().then(() => setU(null))}
+        >
           <LogOut size={16} aria-hidden="true" /> Se déconnecter
         </button>
       </div>
@@ -202,14 +220,20 @@ function Fichier() {
   const importer = async (f: File | undefined) => {
     if (!f) return;
     const r = importerSuivi(await f.text());
-    setMessage(r ? `Suivi repris (${r.essais} récitation${r.essais > 1 ? "s" : ""} ajoutée${r.essais > 1 ? "s" : ""}).` : "Ce fichier n’est pas un suivi Wird.");
+    setMessage(
+      r
+        ? `Suivi repris (${r.essais} récitation${r.essais > 1 ? "s" : ""} ajoutée${r.essais > 1 ? "s" : ""}).`
+        : "Ce fichier n’est pas un suivi Wird.",
+    );
     if (entree.current) entree.current.value = "";
   };
 
   return (
     <section className="wird-carte" aria-labelledby="titre-fichier">
       <h2 id="titre-fichier">Copie de mon suivi</h2>
-      <p className="wird-doux">Sans compte aussi : garde une copie dans un fichier, et reprends-la sur un autre appareil.</p>
+      <p className="wird-doux">
+        Sans compte aussi : garde une copie dans un fichier, et reprends-la sur un autre appareil.
+      </p>
       <div className="wird-boutons">
         <button type="button" className="bouton-secondaire" onClick={() => void exporter()}>
           <Download size={16} aria-hidden="true" /> Exporter
@@ -253,7 +277,9 @@ function Preferences() {
           </button>
         ))}
       </div>
-      <p className="wird-doux">Le tajwid en couleurs, les versets proches et « Réciter librement » suivent le texte Hafs.</p>
+      <p className="wird-doux">
+        Le tajwid en couleurs, les versets proches et « Réciter librement » suivent le texte Hafs.
+      </p>
     </section>
   );
 }

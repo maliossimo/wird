@@ -16,10 +16,29 @@ export function Aujourdhui() {
   if (!etat) return <p className="wird-chargement">Un instant…</p>;
   const { aujourdhui: j, objectifs: o, serie } = etat;
   const lignes = [
-    o.minutes > 0 ? { libelle: "Temps", fait: dureeLisible(j.minutes), cible: dureeLisible(o.minutes), ok: j.minutes >= o.minutes } : null,
-    o.versets > 0 ? { libelle: "Versets récités", fait: String(j.versets), cible: String(o.versets), ok: j.versets >= o.versets } : null,
+    o.minutes > 0
+      ? {
+          libelle: "Temps",
+          fait: dureeLisible(j.minutes),
+          cible: dureeLisible(o.minutes),
+          ok: j.minutes >= o.minutes,
+        }
+      : null,
+    o.versets > 0
+      ? {
+          libelle: "Versets récités",
+          fait: String(j.versets),
+          cible: String(o.versets),
+          ok: j.versets >= o.versets,
+        }
+      : null,
     o.recitations > 0
-      ? { libelle: "Récitations", fait: String(j.recitations), cible: String(o.recitations), ok: j.recitations >= o.recitations }
+      ? {
+          libelle: "Récitations",
+          fait: String(j.recitations),
+          cible: String(o.recitations),
+          ok: j.recitations >= o.recitations,
+        }
       : null,
   ].filter((l) => l !== null);
 
@@ -29,7 +48,10 @@ export function Aujourdhui() {
         <h2 id="titre-jour" className="sr-only">
           Mon wird aujourd’hui
         </h2>
-        <Anneau progression={j.progression} libelle={`Objectif du jour fait à ${Math.round(j.progression * 100)} %`}>
+        <Anneau
+          progression={j.progression}
+          libelle={`Objectif du jour fait à ${Math.round(j.progression * 100)} %`}
+        >
           <b>{Math.round(j.progression * 100)} %</b>
           <small>{j.fait ? "Fait, bravo !" : "du wird du jour"}</small>
         </Anneau>

@@ -39,7 +39,12 @@ export interface Objectifs {
   majLe: string;
 }
 
-export const OBJECTIFS_DEFAUT: Objectifs = { minutes: 10, versets: 0, recitations: 0, majLe: "1970-01-01T00:00:00.000Z" };
+export const OBJECTIFS_DEFAUT: Objectifs = {
+  minutes: 10,
+  versets: 0,
+  recitations: 0,
+  majLe: "1970-01-01T00:00:00.000Z",
+};
 
 export const LIMITES_OBJECTIFS = { minutes: 240, versets: 600, recitations: 50 } as const;
 
@@ -131,7 +136,8 @@ export function calculerSerie(joursFaits: Iterable<Jour>, aujourdhui: Jour): Ser
   const faits = new Set(joursFaits);
   const fini = faits.has(aujourdhui);
   let actuelle = 0;
-  for (let j = fini ? aujourdhui : decalerJour(aujourdhui, -1); faits.has(j); j = decalerJour(j, -1)) actuelle++;
+  for (let j = fini ? aujourdhui : decalerJour(aujourdhui, -1); faits.has(j); j = decalerJour(j, -1))
+    actuelle++;
   let record = 0;
   for (const j of faits) {
     if (faits.has(decalerJour(j, -1))) continue; // pas le début d'une série
@@ -157,13 +163,18 @@ export function semaine(
   temps: readonly TempsJour[],
   objectifs: Objectifs,
 ): BilanJour[] {
-  return Array.from({ length: 7 }, (_, i) => bilanJour(decalerJour(aujourdhui, i - 6), essais, temps, objectifs));
+  return Array.from({ length: 7 }, (_, i) =>
+    bilanJour(decalerJour(aujourdhui, i - 6), essais, temps, objectifs),
+  );
 }
 
 // ——— Fusion entre appareils (sauvegarde du compte) ———
 
 /** Union des essais (un essai n'est jamais modifié : le même identifiant, c'est le même essai). */
-export function fusionnerEssais(a: readonly EssaiQuotidien[], b: readonly EssaiQuotidien[]): EssaiQuotidien[] {
+export function fusionnerEssais(
+  a: readonly EssaiQuotidien[],
+  b: readonly EssaiQuotidien[],
+): EssaiQuotidien[] {
   const parId = new Map<string, EssaiQuotidien>();
   for (const e of a) parId.set(e.id, e);
   for (const e of b) if (!parId.has(e.id)) parId.set(e.id, e);
@@ -186,7 +197,12 @@ export function fusionnerObjectifs(a: Objectifs, b: Objectifs): Objectifs {
 }
 
 /** Ajoute des secondes au compteur de cet appareil pour ce jour. */
-export function ajouterTemps(temps: readonly TempsJour[], appareil: string, jour: Jour, secondes: number): TempsJour[] {
+export function ajouterTemps(
+  temps: readonly TempsJour[],
+  appareil: string,
+  jour: Jour,
+  secondes: number,
+): TempsJour[] {
   if (!(secondes > 0)) return [...temps];
   const id = `${appareil}:${jour}`;
   const existant = temps.find((t) => t.id === id);

@@ -53,7 +53,7 @@ const schemaListe = z.union([
 export async function versionExplications(cle: string = CLE_EXPLICATION): Promise<string | null> {
   try {
     const reponse = await fetch(`${API}/translations/list/fr`, {
-        signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!reponse.ok) return null;
     const donnees = schemaListe.parse(await reponse.json());

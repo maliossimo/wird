@@ -125,7 +125,10 @@ export async function correctionsDuPassage(brut: unknown): Promise<CorrectionApp
     .lireCorrections()
     .filter(
       (c) =>
-        c.lecture === p.data.lecture && c.sourate === p.data.sourate && c.verset >= p.data.du && c.verset <= p.data.au,
+        c.lecture === p.data.lecture &&
+        c.sourate === p.data.sourate &&
+        c.verset >= p.data.du &&
+        c.verset <= p.data.au,
     )
     .map(({ verset, mot, regle }) => ({ verset, mot, regle }));
 }

@@ -39,7 +39,8 @@ export function surChangementDeCompte(rappel: (u: Utilisateur | null) => void): 
 /** Envoie un code à 6 chiffres par e-mail (crée le compte à la première fois). */
 export async function envoyerCode(email: string): Promise<void> {
   const { error } = await client().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  if (error) throw new Error(error.status === 429 ? "Trop de demandes : réessaie dans une minute." : error.message);
+  if (error)
+    throw new Error(error.status === 429 ? "Trop de demandes : réessaie dans une minute." : error.message);
 }
 
 export async function verifierCode(email: string, code: string): Promise<void> {

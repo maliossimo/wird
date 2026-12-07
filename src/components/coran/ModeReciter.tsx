@@ -88,7 +88,8 @@ function NumeroVerset({ n }: { n: number }) {
  * Sans moteur configuré, la vérification du tajwid est indisponible (le suivi sur l'appareil, lui, marche).
  */
 async function demanderJeton(): Promise<string> {
-  if (!moteurDisponible()) throw new Error("La vérification du tajwid n’est pas disponible sur cette version.");
+  if (!moteurDisponible())
+    throw new Error("La vérification du tajwid n’est pas disponible sur cette version.");
   return "";
 }
 

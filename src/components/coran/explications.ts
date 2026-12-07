@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { chargerExplications } from "@/services/explications";
 import type { ExplicationsAffichees } from "./types";
 
-
 /** Sourates déjà chargées pendant la visite. */
 const chargees = new Map<string, Promise<ExplicationsAffichees>>();
 

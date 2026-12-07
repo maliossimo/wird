@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import { dureeLisible, type BilanJour } from "@/domain/quotidien";
 import { historique } from "@/services/quotidien";
 
-const DATE = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const DATE = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
 
 /** Les derniers jours où l'on a lu ou récité. */
 export function Historique() {
@@ -23,7 +28,9 @@ export function Historique() {
               <span>{DATE.format(new Date(`${j.jour}T12:00:00Z`))}</span>
               <small>
                 {dureeLisible(j.minutes)}
-                {j.recitations ? ` · ${j.recitations} récitation${j.recitations > 1 ? "s" : ""} (${j.versets} versets)` : ""}
+                {j.recitations
+                  ? ` · ${j.recitations} récitation${j.recitations > 1 ? "s" : ""} (${j.versets} versets)`
+                  : ""}
               </small>
             </li>
           ))}

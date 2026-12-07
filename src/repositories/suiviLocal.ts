@@ -38,14 +38,24 @@ const schemaEssai = z.object({
   au: z.number().int().min(1).max(286),
   score: z.number().int().min(0).max(100),
   fautes: z
-    .array(z.object({ verset: z.number().int().min(1).max(286), mot: z.string().max(60), regle: z.string().max(60) }))
+    .array(
+      z.object({
+        verset: z.number().int().min(1).max(286),
+        mot: z.string().max(60),
+        regle: z.string().max(60),
+      }),
+    )
     .max(40),
 });
 const schemaTemps = z.object({
   id: z.string().min(1).max(120),
   appareil: z.string().min(1).max(64),
   jour,
-  secondes: z.number().int().min(0).max(86_400 * 2),
+  secondes: z
+    .number()
+    .int()
+    .min(0)
+    .max(86_400 * 2),
 });
 const schemaObjectifs = z.object({
   minutes: z.number(),

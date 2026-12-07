@@ -93,7 +93,8 @@ export interface Recitation {
   ecouteSeule?: boolean;
 }
 
-const REPERES_MOTS = "https://cdn.jsdelivr.net/gh/Mohamedd-Ashraf/quran-surah-reciter-audio@main/word-alignment/";
+const REPERES_MOTS =
+  "https://cdn.jsdelivr.net/gh/Mohamedd-Ashraf/quran-surah-reciter-audio@main/word-alignment/";
 
 /** Récitations verset par verset (EveryAyah) de la lecture. */
 export function recitationsVersets(lecture: Lecture): Recitation[] {
@@ -126,7 +127,12 @@ const schemaRecitateurs = z.object({
       id: z.coerce.number(),
       name: z.string(),
       moshaf: z.array(
-        z.object({ id: z.coerce.number(), name: z.string(), server: z.string().url(), surah_list: z.string() }),
+        z.object({
+          id: z.coerce.number(),
+          name: z.string(),
+          server: z.string().url(),
+          surah_list: z.string(),
+        }),
       ),
     }),
   ),
@@ -154,7 +160,9 @@ export function recitateurs(lecture: Lecture): Promise<Recitateur[]> {
       const ids = riwayat.filter((r) => correspond(r.name, lecture)).map((r) => r.id);
       const listes = await Promise.all(
         ids.map(async (id) =>
-          schemaRecitateurs.parse(await lireJsonDistant(`${API_MP3QURAN}/reciters?language=eng&rewaya=${id}`)),
+          schemaRecitateurs.parse(
+            await lireJsonDistant(`${API_MP3QURAN}/reciters?language=eng&rewaya=${id}`),
+          ),
         ),
       );
       const resultat = new Map<string, Recitateur>();

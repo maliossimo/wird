@@ -10,7 +10,12 @@ let client: SupabaseClient | null = null;
 export function supabase(): SupabaseClient | null {
   if (!compteDisponible() || !env.supabaseCle) return null;
   client ??= createClient(env.supabaseUrl, env.supabaseCle, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "wird-session" },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+      storageKey: "wird-session",
+    },
   });
   return client;
 }
