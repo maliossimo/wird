@@ -1,0 +1,36 @@
+# Dépendances
+node_modules/
+
+# Next.js (export statique dans out/)
+.next/
+out/
+*.tsbuildinfo
+
+# Environnement : ne JAMAIS committer de secrets
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Tests / outils
+coverage/
+
+# Système
+.DS_Store
+*.log
+
+# Python (moteur tajwid)
+__pycache__/
+.pytest_cache/
+moteur/api/_tajwid/modeles/
+.vercel/
+
+# Modèle tajwid et moteur WebAssembly du téléphone : copiés au build (scripts/modele-tajwid.mjs)
+public/tajwid/
+
+# Capacitor : copies du site dans les projets natifs (refaites par « cap sync »)
+android/app/src/main/assets/public/
+ios/App/App/public/
