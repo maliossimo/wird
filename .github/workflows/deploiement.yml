@@ -66,7 +66,8 @@ jobs:
           version: latest
       - name: Sans jeton Supabase, rien à faire
         if: env.SUPABASE_ACCESS_TOKEN == ''
-        run: echo "::warning::Migrations non appliquées : secret SUPABASE_ACCESS_TOKEN manquant (voir README)."
+        run: |
+          echo "::warning::Migrations non appliquées : secret SUPABASE_ACCESS_TOKEN manquant (voir README)."
       - name: Projet (créé s'il manque, en UE) et réglages de connexion
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: node scripts/plateformes.mjs supabase
@@ -96,7 +97,8 @@ jobs:
         run: python3 moteur/telecharger_modele.py
       - name: Sans jeton Vercel, rien à publier
         if: env.VERCEL_TOKEN == ''
-        run: echo "::warning::Moteur non publié : secret VERCEL_TOKEN manquant (voir README)."
+        run: |
+          echo "::warning::Moteur non publié : secret VERCEL_TOKEN manquant (voir README)."
       - name: Projets Vercel et origines autorisées
         if: env.VERCEL_TOKEN != ''
         run: |
@@ -142,7 +144,8 @@ jobs:
         run: cp deploiement/vercel-site.json out/vercel.json
       - name: Sans jeton Vercel, rien à publier
         if: env.VERCEL_TOKEN == ''
-        run: echo "::warning::Site non publié : secret VERCEL_TOKEN manquant (voir README)."
+        run: |
+          echo "::warning::Site non publié : secret VERCEL_TOKEN manquant (voir README)."
       - name: Projets Vercel
         if: env.VERCEL_TOKEN != ''
         run: node scripts/plateformes.mjs vercel
