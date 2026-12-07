@@ -17,7 +17,13 @@ const DEPOTS = {
 };
 const INTERFACE = ["@/app/*", "@/components/*", "react", "react-dom", "next", "next/*"];
 
-const interdire = (patterns) => ({ "no-restricted-imports": ["error", { patterns }] });
+// Chaque motif devient un objet { group } : ESLint refuse un mélange de chaînes et d'objets.
+const interdire = (motifs) => ({
+  "no-restricted-imports": [
+    "error",
+    { patterns: motifs.map((m) => (typeof m === "string" ? { group: [m], message: `Import interdit dans cette couche : ${m}.` } : m)) },
+  ],
+});
 
 const config = [
   {

@@ -61,11 +61,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund --prefer-offline
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: public/tajwid/modele-*.onnx
           key: modele-telephone-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: .next/cache
           key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
@@ -136,7 +136,7 @@ jobs:
         working-directory: moteur
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: moteur/api/_tajwid/modeles
           key: modeles-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
