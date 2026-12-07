@@ -105,6 +105,13 @@ jobs:
             [ -f "out/$f" ] || { echo "::error title=Export::out/$f manquant"; exit 1; }
           done
           echo "Taille du site : $(du -sh out | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+      # Le site construit, pour le regarder sans rien installer (servir out/ avec n'importe quel serveur statique).
+      - uses: actions/upload-artifact@v7
+        if: ${{ success() }}
+        with:
+          name: site
+          path: out/
+          retention-days: 2
 
   base:
     name: Base (migrations et RLS)
@@ -173,10 +180,11 @@ jobs:
             case "$r" in success|skipped) ;; *) echo "::error title=CI::Une partie a échoué ou a été annulée."; exit 1 ;; esac
           done
       # PR vers main réussie : l'arbre vérifié est noté sur sa tête (lu par scripts/deja-verifie.sh).
+      # Aussi après une relance par le robot d'entretien (workflow_dispatch sur la branche de la PR).
       - name: Noter l'arbre vérifié
-        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && github.ref_name != 'prod')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}" \
+          gh api "repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha || github.sha }}" \
             -f state=success -f context="Arbre vérifié" -f description="${{ needs.changements.outputs.arbre }}" >/dev/null
