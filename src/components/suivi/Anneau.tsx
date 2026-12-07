@@ -17,14 +17,16 @@ export function Anneau({
     <div className="wird-anneau" style={{ width: taille, height: taille }} role="img" aria-label={libelle}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r={r} className="wird-anneau-fond" />
-        <circle
-          cx="50"
-          cy="50"
-          r={r}
-          className={`wird-anneau-valeur${p >= 1 ? " fait" : ""}`}
-          strokeDasharray={`${c * p} ${c}`}
-          transform="rotate(-90 50 50)"
-        />
+        {p > 0 ? (
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            className={`wird-anneau-valeur${p >= 1 ? " fait" : ""}`}
+            strokeDasharray={`${c * p} ${c}`}
+            transform="rotate(-90 50 50)"
+          />
+        ) : null}
       </svg>
       <div className="wird-anneau-centre">{children}</div>
     </div>
