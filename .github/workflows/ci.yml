@@ -10,6 +10,11 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      captures:
+        description: "Imprimer une capture de chaque écran dans le journal (test de fumée)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -112,7 +117,7 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright-core >/dev/null
           (cd out && python3 -m http.server 4173 --bind 127.0.0.1 >/dev/null 2>&1 &)
           sleep 1
-          scripts/ci-etape.sh "Fumée" node e2e/fumee.mjs
+          CAPTURES=${{ inputs.captures && '1' || '0' }} scripts/ci-etape.sh "Fumée" node e2e/fumee.mjs
       # Le site construit, pour le regarder sans rien installer (servir out/ avec n'importe quel serveur statique).
       - uses: actions/upload-artifact@v7
         if: ${{ success() }}

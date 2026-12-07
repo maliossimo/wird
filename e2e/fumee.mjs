@@ -26,20 +26,30 @@ async function verifier(nom, f) {
   }
 }
 const ouvrir = (chemin) => page.goto(base + chemin, { waitUntil: "networkidle" });
+// CAPTURES=1 : chaque écran est imprimé dans le journal (PNG en base64), pour le regarder sans artifact.
+async function capturer(nom) {
+  if (process.env.CAPTURES !== "1") return;
+  await page.waitForTimeout(600);
+  const png = await page.screenshot({ fullPage: false });
+  console.log(`CAPTURE ${nom} ${png.toString("base64")}`);
+}
 
 await verifier("Aujourd'hui", async () => {
   await ouvrir("/");
   await page.getByText("du wird du jour").waitFor({ timeout: 10_000 });
+  await capturer("accueil");
 });
 
 await verifier("Lire Al-Fatiha (7 versets)", async () => {
   await ouvrir("/lire/?sourate=1");
   await page.locator('[data-cle="1:7"]').first().waitFor({ timeout: 15_000 });
+  await capturer("lire");
 });
 
 await verifier("Lire une page du mushaf (Hafs, 15 lignes)", async () => {
   await ouvrir("/lire/?vue=page&page=3");
   await page.locator('[data-cle^="2:"]').first().waitFor({ timeout: 15_000 });
+  await capturer("page");
 });
 
 await verifier("Lire en Warsh", async () => {
@@ -50,6 +60,7 @@ await verifier("Lire en Warsh", async () => {
 await verifier("Réciter et Réciter librement", async () => {
   await ouvrir("/reciter/");
   await page.getByText("Réciter librement").first().waitFor();
+  await capturer("reciter");
   await ouvrir("/reciter/libre/");
   await page.getByRole("button").first().waitFor();
 });
@@ -62,11 +73,13 @@ await verifier("Objectifs gardés sur l'appareil", async () => {
   await page.reload({ waitUntil: "networkidle" });
   const apres = Number(await page.locator("#objectifs output").first().textContent());
   if (apres !== avant + 5) throw new Error(`objectif ${avant} → ${apres}, attendu ${avant + 5}`);
+  await capturer("suivi");
 });
 
 await verifier("Compte (sans compte configuré : copie du suivi)", async () => {
   await ouvrir("/compte/");
   await page.getByRole("button", { name: /Exporter/ }).waitFor();
+  await capturer("compte");
 });
 
 await verifier("Confidentialité", async () => {
