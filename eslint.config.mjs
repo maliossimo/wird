@@ -21,7 +21,11 @@ const INTERFACE = ["@/app/*", "@/components/*", "react", "react-dom", "next", "n
 const interdire = (motifs) => ({
   "no-restricted-imports": [
     "error",
-    { patterns: motifs.map((m) => (typeof m === "string" ? { group: [m], message: `Import interdit dans cette couche : ${m}.` } : m)) },
+    {
+      patterns: motifs.map((m) =>
+        typeof m === "string" ? { group: [m], message: `Import interdit dans cette couche : ${m}.` } : m,
+      ),
+    },
   ],
 });
 
