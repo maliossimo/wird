@@ -1,0 +1,58 @@
+name: Entretien de la branche
+
+# Sur une branche de travail, après chaque push : ce qui se corrige tout seul est corrigé par un commit du robot,
+# pour qu'aucune PR n'échoue pour une virgule (et sans rien installer sur sa machine) :
+#  - package-lock.json remis en accord avec package.json (dépendances ajoutées ou retirées) ;
+#  - mise en forme (Prettier).
+# Si le robot a poussé un commit, la CI est relancée sur ce commit (un push du robot ne la déclenche pas).
+on:
+  push:
+    branches-ignore: [main, prod, "dependabot/**"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: entretien-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  entretien:
+    name: Verrou et mise en forme
+    # Pas de boucle : un push fait avec le jeton du robot ne relance pas ce workflow.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package.json
+      - name: Verrou des dépendances
+        # Sans effet si le verrou est déjà à jour.
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Mise en forme
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefer-offline
+          npx prettier --write . --log-level warn
+      - name: Commit du robot
+        id: commit
+        run: |
+          if git diff --quiet; then
+            echo "Rien à corriger."
+            exit 0
+          fi
+          git config user.name "maliossimo"
+          git config user.email "55502349+maliossimo@users.noreply.github.com"
+          git add -A
+          git commit -m "Met en forme et met à jour le verrou des dépendances"
+          git push
+          echo "pousse=oui" >> "$GITHUB_OUTPUT"
+      # La CI doit exister sur main pour être relancée ainsi (vrai dès la première PR fusionnée).
+      - name: Relancer la CI sur le commit du robot
+        if: steps.commit.outputs.pousse == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref "${{ github.ref_name }}" || echo "::warning::CI à relancer à la main (pousser un commit)."

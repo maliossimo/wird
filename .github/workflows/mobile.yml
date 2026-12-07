@@ -1,0 +1,149 @@
+name: Applis mobiles
+
+# Construit les applis Android (AAB pour le Play Store, APK pour essayer) et iOS (archive Xcode) à partir
+# du site de production. Lancement à la main (« Run workflow ») ou à chaque nouvelle version publiée.
+# Signature : avec les secrets ANDROID_* (voir README), l'AAB est signé et prêt pour le Play Store ;
+# sans, une version de débogage est produite. iOS : archive non signée (signature et envoi depuis Xcode
+# ou, plus tard, avec fastlane et un compte Apple Developer).
+on:
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: "Construire aussi iOS (machine macOS : plus lent)"
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site embarqué
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      WIRD_MODELE: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund --prefer-offline
+      - uses: actions/cache@v5
+        with:
+          path: public/tajwid/modele-*.onnx
+          key: modele-telephone-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
+      - name: Adresses et clé publique (Supabase, moteur)
+        run: node scripts/plateformes.mjs env-site
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-mobile
+          path: out/
+          retention-days: 3
+
+  android:
+    name: Android
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - run: npm ci --no-audit --no-fund --prefer-offline
+      - uses: actions/download-artifact@v7
+        with:
+          name: site-mobile
+          path: out
+      - name: Projet Android
+        run: |
+          [ -d android ] || npx cap add android
+          node scripts/natif.mjs
+          npx cap sync android
+      - name: Construire
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          version=$(node -p "require('../package.json').version")
+          code=$(node -p "const [a,b,c]=require('../package.json').version.split('.').map(Number); a*10000+b*100+c")
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/wird.keystore"
+            ./gradlew bundleRelease assembleRelease \
+              -PversionName="$version" -PversionCode="$code" \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/wird.keystore" \
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+          else
+            echo "::warning::Pas de clé de signature (secrets ANDROID_*) : version de débogage seulement."
+            ./gradlew assembleDebug
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: |
+            android/app/build/outputs/bundle/**/*.aab
+            android/app/build/outputs/apk/**/*.apk
+          retention-days: 30
+
+  ios:
+    name: iOS
+    needs: site
+    if: github.event_name == 'release' || inputs.ios
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund --prefer-offline
+      - uses: actions/download-artifact@v7
+        with:
+          name: site-mobile
+          path: out
+      - name: Projet iOS
+        run: |
+          [ -d ios ] || npx cap add ios
+          node scripts/natif.mjs
+          npx cap sync ios
+      - name: Archive (non signée)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Wird.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO archive
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: ${{ runner.temp }}/Wird.xcarchive
+          retention-days: 14

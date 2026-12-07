@@ -1,0 +1,11 @@
+.next
+out
+node_modules
+supabase/.temp
+package-lock.json
+src/donnees/coran
+public/donnees
+moteur/api/_tajwid
+android
+ios
+CHANGELOG.md
