@@ -28,7 +28,11 @@ async function appel(base, jeton, chemin, options = {}) {
   for (let essai = 1; ; essai++) {
     const r = await fetch(`${base}${chemin}`, {
       ...options,
-      headers: { Authorization: `Bearer ${jeton}`, "Content-Type": "application/json", ...(options.headers ?? {}) },
+      headers: {
+        Authorization: `Bearer ${jeton}`,
+        "Content-Type": "application/json",
+        ...(options.headers ?? {}),
+      },
     });
     if (r.status === 404 && !options.method) return null;
     if ((r.status === 429 || r.status >= 500) && essai < 5) {
@@ -152,7 +156,10 @@ async function origines() {
     const { domains = [] } = (await verc(`/v9/projects/${site.id}/domains`)) ?? {};
     for (const d of domains) liste.push(`https://${d.name}`);
     const moi = await verc("/v2/user");
-    const equipe = site.accountId === moi?.user?.id ? moi.user.username : (await verc(`/v2/teams/${site.accountId}`))?.slug;
+    const equipe =
+      site.accountId === moi?.user?.id
+        ? moi.user.username
+        : (await verc(`/v2/teams/${site.accountId}`))?.slug;
     if (equipe) liste.push(`https://${PROJET_SITE}-*-${equipe}.vercel.app`);
   }
   exporter("ORIGINES", liste.join(","));
