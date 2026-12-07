@@ -6,7 +6,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "api"))
-os.environ["ORIGINES"] = "https://wird.example,capacitor://localhost"
+os.environ["ORIGINES"] = "https://wird.example,capacitor://localhost,https://wird-*-moi.vercel.app"
 
 import moteur_tajwid  # noqa: E402
 
@@ -57,3 +57,9 @@ def test_post_trop_gros_est_refuse():
 def test_post_verset_inconnu():
     code, corps, _ = appeler("POST", "/api/moteur_tajwid?sourate=abc", b"\0\0" * 16000)
     assert code == 400 and corps["erreur"]
+
+
+def test_origine_par_motif_pour_les_apercus():
+    assert moteur_tajwid.origine_permise("https://wird-abc123-moi.vercel.app")
+    assert not moteur_tajwid.origine_permise("https://wird-abc123-autre.vercel.app")
+    assert not moteur_tajwid.origine_permise("https://wird-abc.vercel.app.evil.example")

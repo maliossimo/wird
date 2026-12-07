@@ -15,6 +15,7 @@ réponse {phonemes, spans, passage}.
 GET : préchauffe le moteur (modèle chargé) et dit s'il est prêt.
 """
 
+import fnmatch
 import json
 import os
 import sys
@@ -46,7 +47,9 @@ ORIGINES = {
 
 
 def origine_permise(origine: str) -> bool:
-    return "*" in ORIGINES or origine.rstrip("/") in ORIGINES
+    """Origine exacte, ou motif (« https://wird-*-compte.vercel.app » : les aperçus du site)."""
+    o = origine.rstrip("/")
+    return any(o == m or ("*" in m and fnmatch.fnmatchcase(o, m)) for m in ORIGINES)
 
 
 class handler(BaseHTTPRequestHandler):  # noqa: N801 (nom imposé par Vercel)

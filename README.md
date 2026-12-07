@@ -30,27 +30,29 @@ Le suivi de la récitation sur l'appareil a besoin du modèle : `WIRD_MODELE=1 n
 
 ## Mise en service (une seule fois)
 
-Tout est facultatif et s'ajoute pas à pas : sans secret, la CI construit et vérifie, mais ne publie rien.
+Il ne faut que **deux jetons**, rangés dans _Settings → Secrets and variables → Actions_ (secrets du dépôt).
+Tout le reste est créé et réglé par la CI (`scripts/plateformes.mjs`) : projets, région UE, adresses, clé publique.
 
-1. **GitHub** — _Settings → Rules_ : sur `main` et `prod`, exiger une PR et le contrôle **« Résultat »**.
-   _Settings → Actions → General_ : « Read and write permissions » (robot d'entretien et étiquettes de version).
-   Créer deux environnements : `test` et `production`.
-2. **Site (Vercel)** — créer un projet vide « wird » (aucun dépôt relié : c'est la CI qui publie), et un jeton.
-   Secrets du dépôt : `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_SITE`. Variable de `test` (facultative) :
-   `DOMAINE_TEST` (ex. `test.wird.app`).
-3. **Compte (Supabase)** — créer un projet **séparé de suivi-coran**, région UE (Frankfurt).
-   - _Authentication → Providers → Email_ : inscription activée, « Confirm email » désactivé ; modèle « Magic Link »
-     = `supabase/templates/code.html` (le code `{{ .Token }}` à 6 chiffres).
-   - Variables des environnements GitHub : `SUPABASE_URL`, `SUPABASE_ANON_KEY` (clé publique).
-   - Secrets de `production` : `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`
-     (les migrations s'appliquent à chaque mise en production qui en apporte).
-4. **Moteur tajwid (Vercel)** — second projet « wird-moteur » ; secret `VERCEL_PROJECT_ID_MOTEUR`. Dans Vercel,
-   variable `ORIGINES` = `https://<domaine du site>,https://localhost,capacitor://localhost` et une règle de
-   pare-feu (limite de requêtes par IP). Variable GitHub `MOTEUR_URL` = l'adresse du projet.
-   Premier déploiement : _Actions → Déploiement → Run workflow_ sur `prod`.
-5. **Applis** — _Actions → Applis mobiles → Run workflow_ (et automatiquement à chaque version publiée).
-   Android signé : secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
-   `ANDROID_KEY_PASSWORD`. iOS : archive non signée, à signer et envoyer depuis Xcode (compte Apple Developer).
+1. **GitHub** — règles des branches `main` et `prod` (PR obligatoire, contrôle « Résultat », pas de suppression ni
+   de push forcé ; fusion « squash » sur `main`, « merge commit » sur `prod`) ; _Actions → General_ :
+   « Read and write permissions ».
+2. **`VERCEL_TOKEN`** — https://vercel.com/account/tokens → « Create » (portée : ton compte). Les projets
+   `wird` (site) et `wird-moteur` sont créés au premier déploiement.
+3. **`SUPABASE_ACCESS_TOKEN`** — https://supabase.com/dashboard/account/tokens → « Generate new token ».
+   Le projet `wird` est créé en **UE (Francfort)**, avec la connexion par code e-mail, puis les migrations.
+   Pour la production, brancher un SMTP à soi (_Authentication → Emails → SMTP_) : l'envoi intégré de Supabase
+   est limité à quelques e-mails par heure.
+4. **Lancer la mise en service** : _Actions → Déploiement → Run workflow_. Ensuite, tout suit les fusions.
+5. **Applis** — _Actions → Applis mobiles → Run workflow_ (et à chaque version publiée). Pour un AAB signé
+   (Play Store), créer une clé d'envoi **sur ton ordinateur** et la ranger en secrets :
+   ```bash
+   keytool -genkeypair -v -keystore wird-envoi.jks -alias wird -keyalg RSA -keysize 4096 -validity 10000
+   base64 -i wird-envoi.jks | pbcopy   # macOS ; Linux : base64 -w0 wird-envoi.jks
+   ```
+   Secrets : `ANDROID_KEYSTORE_BASE64` (le texte copié), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`wird`),
+   `ANDROID_KEY_PASSWORD`. Garder `wird-envoi.jks` et ses mots de passe dans ton gestionnaire de mots de passe ;
+   activer « Play App Signing » à la création de l'appli (une clé d'envoi perdue se remplace alors).
+   iOS : archive non signée, à signer et envoyer depuis Xcode (compte Apple Developer).
 
 Ne partage jamais ces clés dans un chat, un ticket ou un commit.
 

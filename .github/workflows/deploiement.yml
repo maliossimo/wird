@@ -1,11 +1,13 @@
 name: Déploiement
 
 # Après fusion (les tests ont déjà tourné sur la PR : rien n'est revérifié ici, seulement construit et publié).
-#  - main → site de test ; prod → site de production (Vercel, site statique déjà construit : aucune
-#    construction chez Vercel, un seul déploiement par fusion).
+#  - main → site de test (aperçu Vercel) ; prod → site de production. Le site est construit ici, une seule fois :
+#    Vercel ne reconstruit rien.
 #  - prod, si supabase/migrations change → migrations appliquées à la base de production.
-#  - prod, si moteur/ change → moteur tajwid déployé (fonction Python Vercel, modèles embarqués).
-# Chaque partie est sautée (avec un avertissement) tant que ses secrets ne sont pas configurés (voir README).
+#  - prod, si moteur/ change → moteur tajwid publié (fonction Python Vercel, modèles embarqués).
+# Deux secrets suffisent (VERCEL_TOKEN, SUPABASE_ACCESS_TOKEN) : projets, adresses et clé publique sont retrouvés
+# par scripts/plateformes.mjs. Sans eux, chaque partie est sautée avec un avertissement.
+# Lancement à la main (« Run workflow ») = mise en service : projet Supabase (UE), migrations, moteur et site.
 on:
   push:
     branches: [main, prod]
@@ -17,6 +19,10 @@ permissions:
 concurrency:
   group: deploiement-${{ github.ref_name }}
   cancel-in-progress: false
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
 jobs:
   changements:
@@ -40,19 +46,78 @@ jobs:
           echo "base=$(echo "$fichiers" | grep -q '^supabase/migrations/' && echo oui || echo non)" >> "$GITHUB_OUTPUT"
           echo "moteur=$(echo "$fichiers" | grep -q '^moteur/' && echo oui || echo non)" >> "$GITHUB_OUTPUT"
 
+  base:
+    name: Base → production
+    needs: changements
+    if: (github.ref_name == 'prod' || github.event_name == 'workflow_dispatch') && needs.changements.outputs.base == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      # Facultatif : sans lui, la CLI se connecte avec un accès temporaire obtenu grâce au jeton.
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Sans jeton Supabase, rien à faire
+        if: env.SUPABASE_ACCESS_TOKEN == ''
+        run: echo "::warning::Migrations non appliquées : secret SUPABASE_ACCESS_TOKEN manquant (voir README)."
+      - name: Projet (créé s'il manque, en UE) et réglages de connexion
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: node scripts/plateformes.mjs supabase
+      - name: Migrations
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: |
+          supabase link --project-ref "$SUPABASE_REF"
+          supabase db push --linked --yes
+
+  moteur:
+    name: Moteur tajwid → production
+    needs: changements
+    if: (github.ref_name == 'prod' || github.event_name == 'workflow_dispatch') && needs.changements.outputs.moteur == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/cache@v5
+        with:
+          path: moteur/api/_tajwid/modeles
+          key: modeles-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
+      - name: Modèles embarqués (empreintes vérifiées)
+        run: python3 moteur/telecharger_modele.py
+      - name: Sans jeton Vercel, rien à publier
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::Moteur non publié : secret VERCEL_TOKEN manquant (voir README)."
+      - name: Projets Vercel et origines autorisées
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          node scripts/plateformes.mjs vercel
+          node scripts/plateformes.mjs origines
+      - name: Publier
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          cd moteur
+          VERCEL_PROJECT_ID="$VERCEL_PROJECT_ID_MOTEUR" npx --yes vercel@latest deploy --prod --yes \
+            --token "$VERCEL_TOKEN" -e ORIGINES="$ORIGINES" | tee -a "$GITHUB_STEP_SUMMARY"
+
   site:
     name: Site (${{ github.ref_name == 'prod' && 'production' || 'test' }})
+    needs: [base, moteur]
+    # Après la base et le moteur (s'ils ont tourné) : le site arrive quand ce dont il dépend est prêt.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ github.ref_name == 'prod' && 'production' || 'test' }}
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_SITE }}
-      # Valeurs publiques (variables de l'environnement GitHub) : protégées par RLS et par les origines du moteur.
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_MOTEUR_URL: ${{ vars.MOTEUR_URL }}
       WIRD_MODELE: "1"
     steps:
       - uses: actions/checkout@v7
@@ -70,22 +135,23 @@ jobs:
           path: .next/cache
           key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
           restore-keys: next-${{ hashFiles('package-lock.json') }}-
+      - name: Adresses et clé publique (Supabase, moteur)
+        run: node scripts/plateformes.mjs env-site
       - run: npm run build
       - name: En-têtes du site (cache, sécurité)
         run: cp deploiement/vercel-site.json out/vercel.json
+      - name: Sans jeton Vercel, rien à publier
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::Site non publié : secret VERCEL_TOKEN manquant (voir README)."
+      - name: Projets Vercel
+        if: env.VERCEL_TOKEN != ''
+        run: node scripts/plateformes.mjs vercel
       - name: Publier
+        if: env.VERCEL_TOKEN != ''
         run: |
-          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "::warning::Site non publié : secrets VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID_SITE manquants (voir README)."
-            exit 0
-          fi
           cd out
-          if [ "${{ github.ref_name }}" = "prod" ]; then
-            url=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN")
-          else
-            url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")
-            [ -n "${{ vars.DOMAINE_TEST }}" ] && npx --yes vercel@latest alias set "$url" "${{ vars.DOMAINE_TEST }}" --token "$VERCEL_TOKEN"
-          fi
+          option=$([ "${{ github.ref_name }}" = "prod" ] && echo "--prod" || echo "")
+          url=$(VERCEL_PROJECT_ID="$VERCEL_PROJECT_ID_SITE" npx --yes vercel@latest deploy $option --yes --token "$VERCEL_TOKEN")
           echo "Site publié : $url" | tee -a "$GITHUB_STEP_SUMMARY"
       # Le site construit sert aussi aux applis (workflow « Applis mobiles ») : pas de seconde construction.
       - uses: actions/upload-artifact@v7
@@ -94,58 +160,3 @@ jobs:
           name: site
           path: out/
           retention-days: 30
-
-  base:
-    name: Base → production
-    needs: changements
-    if: github.ref_name == 'prod' && needs.changements.outputs.base == 'oui'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: production
-    env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
-        with:
-          version: latest
-      - name: Migrations
-        run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
-            echo "::warning::Migrations non appliquées : secrets Supabase manquants (voir README)."
-            exit 0
-          fi
-          supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          supabase db push --yes
-
-  moteur:
-    name: Moteur tajwid → production
-    needs: changements
-    if: github.ref_name == 'prod' && needs.changements.outputs.moteur == 'oui'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment: production
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_MOTEUR }}
-    defaults:
-      run:
-        working-directory: moteur
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v5
-        with:
-          path: moteur/api/_tajwid/modeles
-          key: modeles-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
-      - name: Modèles embarqués (empreintes vérifiées)
-        run: python3 telecharger_modele.py
-      - name: Publier
-        run: |
-          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "::warning::Moteur non publié : secrets VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID_MOTEUR manquants."
-            exit 0
-          fi
-          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -29,9 +29,8 @@ jobs:
     timeout-minutes: 15
     environment: production
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_MOTEUR_URL: ${{ vars.MOTEUR_URL }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       WIRD_MODELE: "1"
     steps:
       - uses: actions/checkout@v7
@@ -46,6 +45,8 @@ jobs:
         with:
           path: public/tajwid/modele-*.onnx
           key: modele-telephone-${{ hashFiles('moteur/api/_tajwid/modeles.json') }}
+      - name: Adresses et clé publique (Supabase, moteur)
+        run: node scripts/plateformes.mjs env-site
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
